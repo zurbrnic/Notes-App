@@ -2,13 +2,15 @@ import React, { useContext, useEffect, useState } from 'react'
 import { Fieldset, Button, Box, Container, Stack, Input, Textarea, Flex, Text, HStack } from '@chakra-ui/react'
 import { Toaster, toaster } from "@/components/ui/toaster"
 import { useNavigate } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
+
 import NoteCard from './NoteCard'
 import ClassCard from './ClassCard'
 import LoadingNoteSkeleton from './LoadingNoteSkeleton'
 import NoNotesPlaceholder from './NoNotesPlaceholder'
 import SectionTitle from './sectionTitle'
 import NoteDialog from './NoteDialog'
-import { FilterContext } from '../context/filterContext'
+import { updateNotes } from '../features/filter/filterSlice'
 
 
 import apiRequest from '../lib/apiRequest'
@@ -19,10 +21,15 @@ import { ErrorContext } from '../context/errorContext'
 
 function NotesHolder(props) {
   // // Use Context
-  const { currentFilter, currentNotes, updateFilter, updateNotes } = useContext(FilterContext)
-  const { currentError } = useContext(ErrorContext)
+  // const { currentError } = useContext(ErrorContext)
 
-  // States
+  const dispatch = useDispatch()
+
+  // Redux States
+  const { currentNotes, isLoading } = useSelector((state) => state.filter)
+  const { error } = useSelector((state) => state.filter)
+
+  // Local States
   const [selectedNote, setSelectedNote] = useState(null)  // State for selected note
   const [isDialogOpen, setIsDialogOpen] = useState(false)  // State for dialog visibility
   const [isExpanded, setIsExpanded] = useState(true)
@@ -45,6 +52,11 @@ function NotesHolder(props) {
     setSelectedNote(null)   // Clear selected note
   }
 
+
+  // Optional: refetch notes when error or empty list
+  useEffect(() => {
+    if (error) console.error('Error:', error)
+  }, [error])
 
 
 

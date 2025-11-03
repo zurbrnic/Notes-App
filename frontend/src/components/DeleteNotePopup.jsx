@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react'
-import { Link, useNavigate, useLocation } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
 import { Box, Flex, Button, Text } from '@chakra-ui/react'
 import { Toaster, toaster } from "@/components/ui/toaster"
 import {
@@ -11,7 +12,8 @@ import {
     PopoverTrigger,
 } from "@/components/ui/popover"
 import { ErrorContext } from '../context/errorContext'
-import { FilterContext } from '../context/filterContext'
+import { fetchNotes } from '../features/filter/filterSlice'
+
 import apiRequest from '../lib/apiRequest'
 
 
@@ -26,10 +28,10 @@ function DeleteNotePopup({ noteId, closeDialog }) {
     // Error Context
     const { currentError, updateError, errorToaster } = useContext(ErrorContext)
     // FilterContext
-    const { refetchNotes } = useContext(FilterContext);
 
     // Initialize useNavigate to navigate programmatically
     const navigate = useNavigate()
+    const dispatch = useDispatch()
 
     // Function to close the popover
     const handleClose = () => {
@@ -52,7 +54,7 @@ function DeleteNotePopup({ noteId, closeDialog }) {
             setMessage(res.data.message);
 
             // Trigger refetch of notes from the database
-            refetchNotes();
+            dispatch(fetchNotes())
 
             // Trigger toaster and delay navigation for toaster display
             setTimeout(() => {

@@ -1,6 +1,7 @@
-import React, { useContext, useEffect, useState, useMemo } from "react"
+import React, { useContext, useEffect, useState } from "react"
+import { useSelector, useDispatch } from "react-redux"
 import { Button, Box, Container, Flex, Text, HStack, VStack, Separator, Blockquote, Popover, Portal, Input, Group } from '@chakra-ui/react'
-import { Link, redirect, useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { FaRegPlusSquare, FaList } from "react-icons/fa";
 import { IoIosSettings } from "react-icons/io";
 import { MdLogin, MdLogout } from "react-icons/md";
@@ -13,6 +14,9 @@ import { useUser } from "../context/userContext";
 import { SettingsContext } from "../context/settingsContext";
 import { ErrorContext } from "../context/errorContext";
 import { FilterContext } from "../context/filterContext";
+import { logout } from '../features/user/userSlice'
+import { updateFilter, updateUniqueGroupNames, logoutFilter } from '../features/filter/filterSlice'
+
 
 
 import {
@@ -32,7 +36,6 @@ import {
 const Navbar = () => {
 
   // Manage States
-  // const [user, setUser] = useState(null)
   const [message, setMessage] = useState(''); // Store the success message here
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -44,11 +47,13 @@ const Navbar = () => {
   const { user, logout, updateUser } = useUser();
   const { currentSettings, updateSettings } = useContext(SettingsContext);
   const { currentError, updateError, errorToaster } = useContext(ErrorContext);
-  const { currentFilter, currentNotes, allNotes, isNotesInitialized, allUniqueGroups, updateUniqueGroupNames, updateFilter, updateNotes, logoutFilterContext } = useContext(FilterContext);
+  // const { currentFilter, currentNotes, allNotes, isNotesInitialized, allUniqueGroups, updateUniqueGroupNames, updateFilter, logoutFilterContext } = useContext(FilterContext);
 
+  const { currentFilter, allUniqueGroups } = useSelector(state => state.filter)
 
   // Navigate Hook
   const navigate = useNavigate()
+  const dispatch = useDispatch()
 
   // Logout Handler
   const handleLogout = async () => {
@@ -64,7 +69,7 @@ const Navbar = () => {
       setTimeout(() => {
         // Log the user out by calling the login function from userContext (Reset state and local storage)
         logout();
-        logoutFilterContext();
+        dispatch(logoutFilter())
       }, 2000)  // Delay for 2s to ensure toaster shows
 
     } catch (err) {
@@ -95,7 +100,7 @@ const Navbar = () => {
   }, [message]); // This will trigger when message is updated
 
 
-
+  // Settings Handler
   const handleSaveSettings = async () => {
     console.log("Handle Save Settings")
 
@@ -158,7 +163,7 @@ const Navbar = () => {
     }
   }
 
-
+  // Spotlight Handler
   const handleSpotlightChange = async ({ key, value }) => {
     event.preventDefault();   // Prevent default behavior
     event.stopPropagation();  // Stop event from bubbling
@@ -187,22 +192,25 @@ const Navbar = () => {
   };
 
 
+  // Add Note Group Handler
   const handleAddNoteGroup = async () => {
     console.log("Handle Add Note Group")
     if (groupTitle.trim()) { // Ensure input is not empty or just whitespace
       // Update the state by appending the new group (if not already present)
-      updateUniqueGroupNames(groupTitle);
+      dispatch(updateUniqueGroupNames(groupTitle));
       setGroupTitle(""); // Clear input field after adding
     }
   };
 
+
+  // Select Note Group Handler
   const handleSelectNoteGroup = async (event) => {
     if (event.target.innerHTML === "All Groups") {
-      updateFilter({ filterName: "group", updatedData: [] })
+      dispatch(updateFilter({ filterName: "group", updatedData: [] }))
       navigate("/note")
     }
     else {
-      updateFilter({ filterName: "group", updatedData: [event.target.innerHTML] })
+      dispatch(updateFilter({ filterName: "group", updatedData: [event.target.innerHTML] }))
       navigate("/note")
     }
   };

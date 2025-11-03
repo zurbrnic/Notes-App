@@ -1,9 +1,9 @@
 import React, { useContext, useState, useEffect, useRef } from 'react'
+import { useSelector, useDispatch } from "react-redux"
 import { Fieldset, Button, IconButton, Box, Container, Stack, Input, Textarea, Flex, Text, HStack } from '@chakra-ui/react'
 import { TbChevronsLeft, TbChevronsRight } from "react-icons/tb";
 
 import FocusedNoteCard from './FocusedNoteCard'
-import { FilterContext } from '../context/filterContext'
 import formatCreatedAt from '../lib/formatDate'
 
 import NoNotesPlaceholder from './NoNotesPlaceholder'
@@ -20,8 +20,9 @@ function FocusBar(props) {
   // States
   const [isExpanded, setIsExpanded] = useState(true)
 
-  // Context
-  const { currentNotes } = useContext(FilterContext);
+  // Redux States
+  const { currentNotes } = useSelector(state => state.filter);
+
   const { currentSettings } = useContext(SettingsContext);
 
   // Get Expanded value from Section Title component

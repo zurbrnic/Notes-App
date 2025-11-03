@@ -1,9 +1,10 @@
-import React, { useContext, useEffect, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useDispatch } from 'react-redux'
 import { Card, Button, Box, Container, Stack, Input, Textarea, Flex, Text, HStack, VStack } from '@chakra-ui/react'
 import { MdModeEdit } from "react-icons/md"
 import { GrView } from "react-icons/gr"
-import { FilterContext } from '../context/filterContext'
+import { setEditNote } from '../features/filter/filterSlice'
 
 import getPiNumberCircle from '../lib/ratingSelector'
 
@@ -19,11 +20,9 @@ function NoteCard(props) {
     const noteText = props.text
     const noteClickEvent = props.onClick
 
-    // Filter Context
-    const { updateEditNote } = useContext(FilterContext)
-
     // Initialize useNavigate to navigate programmatically
     const navigate = useNavigate()
+    const dispatch = useDispatch()
 
     // Note text overflow logic
     const textRef = useRef(null)  // Reference to the Text component
@@ -44,10 +43,10 @@ function NoteCard(props) {
         }
     }, [noteText])
 
-    //
-    const editNoteHandler = async () => {
-        await updateEditNote(props)
-        navigate("/updatenote")
+    // Handle Edit Note
+    const editNoteHandler = () => {
+        dispatch(setEditNote(props)) // store note in redux
+        navigate('/updatenote')
     }
 
 
@@ -194,7 +193,12 @@ function NoteCard(props) {
                     <GrView />
                     View
                 </Button> */}
-                <Button size="xs" onClick={editNoteHandler}>
+                <Button size="xs"
+                    onClick={(e) => {
+                        e.stopPropagation() // prevent parent click from firing
+                        editNoteHandler()
+                    }}
+                >
                     <MdModeEdit />
                     Edit
                 </Button>

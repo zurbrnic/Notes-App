@@ -1,30 +1,34 @@
 import React, { useState, useEffect, useContext } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
 import { Fieldset, Button, Box, Container, Stack, Input, Textarea, Flex, Text, HStack } from '@chakra-ui/react'
 import { Toaster, toaster } from "@/components/ui/toaster"
 import { Field } from "@/components/ui/field"
 import { Radio, RadioGroup } from "@/components/ui/radio"
-import { FilterContext } from '../context/filterContext'
+import { clearEditNote, fetchNotes } from '../features/filter/filterSlice'
 
 import apiRequest from '../lib/apiRequest'
 
 
 function UpdateNotePage() {
-    // Filter Context
-    const { selectedEditNote, refetchNotes } = useContext(FilterContext)
 
     // Initialize useNavigate to navigate programmatically
     const navigate = useNavigate()
+    const dispatch = useDispatch()
+
+    // Redux States
+    const { editNote } = useSelector((state) => state.filter)
+
 
     // State to manage form fields
-    const [classColor, setClassColor] = useState(selectedEditNote ? selectedEditNote.color : "")
-    const [group, setGroup] = useState(selectedEditNote ? selectedEditNote.group : "")
-    const [classInput, setClassInput] = useState(selectedEditNote ? selectedEditNote.className : "")
-    const [title, setTitle] = useState(selectedEditNote ? selectedEditNote.title : "")
-    const [abstract, setAbstract] = useState(selectedEditNote ? selectedEditNote.abstract : "")
-    const [text, setText] = useState(selectedEditNote ? selectedEditNote.text : "")
-    const [tags, setTags] = useState(selectedEditNote ? selectedEditNote.tags : "")
-    const [rating, setRating] = useState(selectedEditNote ? selectedEditNote.rating : "")
+    const [classColor, setClassColor] = useState(editNote ? editNote.color : "")
+    const [group, setGroup] = useState(editNote ? editNote.group : "")
+    const [classInput, setClassInput] = useState(editNote ? editNote.className : "")
+    const [title, setTitle] = useState(editNote ? editNote.title : "")
+    const [abstract, setAbstract] = useState(editNote ? editNote.abstract : "")
+    const [text, setText] = useState(editNote ? editNote.text : "")
+    const [tags, setTags] = useState(editNote ? editNote.tags : "")
+    const [rating, setRating] = useState(editNote ? editNote.rating : "")
 
     // States to handle update note
     const [error, setError] = useState("")
@@ -34,15 +38,16 @@ function UpdateNotePage() {
 
     // useEffect to check if selectedEditNote state is not undefined
     useEffect(() => {
-        if (!selectedEditNote) {
+        if (!editNote) {
             navigate("/note")
         }
-    }, [selectedEditNote])
+    }, [editNote])
 
 
     // Cancel Handler
     const cancelNoteHandler = () => {
         console.log("cancel note")
+        dispatch(clearEditNote())
         navigate("/note")
     }
 
@@ -50,12 +55,14 @@ function UpdateNotePage() {
     // Update Note Handler
     const updateNoteHandler = async () => {
         console.log("Update Note")
+        if (!editNote) return
+
         setIsLoading(true)
         setError("")
 
         try {
             // PUT to update note endpoint
-            const res = await apiRequest.put(`note/${selectedEditNote.noteId}`, {
+            const res = await apiRequest.put(`note/${editNote.noteId}`, {
                 group: group,
                 class: classInput,
                 color: classColor,
@@ -71,7 +78,9 @@ function UpdateNotePage() {
             setMessage(res.data.message);
 
             // Trigger refetch of notes from the database
-            refetchNotes();
+            dispatch(fetchNotes()) // refetch all notes
+            dispatch(clearEditNote())
+
 
             // Trigger toaster and delay navigation for toaster display
             setTimeout(() => {
@@ -95,17 +104,17 @@ function UpdateNotePage() {
     // Show the toaster after successful note edit when "message" is updated
     useEffect(() => {
         if (message) {
-          Promise.resolve().then(() => {
-            toaster.create({
-              description: message,
-              type: "success",
+            Promise.resolve().then(() => {
+                toaster.create({
+                    description: message,
+                    type: "success",
+                });
             });
-          });
-          // Clear the message after showing it
-          setMessage('');
+            // Clear the message after showing it
+            setMessage('');
         }
-      }, [message])
-    
+    }, [message])
+
 
 
 

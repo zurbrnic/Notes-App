@@ -4,8 +4,7 @@ import { Field } from "@/components/ui/field"
 import { PasswordInput, PasswordStrengthMeter, } from "@/components/ui/password-input"
 import { Toaster, toaster } from "@/components/ui/toaster"
 import { Alert } from "@chakra-ui/react"
-import axios from "axios";
-import { useLocation, useNavigate, Link } from "react-router-dom"; // To access URL query parameters
+import { useLocation, useNavigate } from "react-router-dom"; // To access URL query parameters
 import { useForm } from "react-hook-form"
 import apiRequest from "../lib/apiRequest";
 

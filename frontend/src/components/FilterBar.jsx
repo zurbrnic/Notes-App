@@ -1,23 +1,26 @@
 import React from 'react'
-import { useMemo, useState, useContext, useEffect } from "react"
+import { useMemo, useState } from "react"
 import { Container, Text, HStack, createListCollection } from '@chakra-ui/react'
 import { FiFilter } from "react-icons/fi";
+import { useSelector, useDispatch } from 'react-redux'
 
-import { FilterContext } from '../context/filterContext'
+import { updateFilter } from '../features/filter/filterSlice'
+
 import MultiSelectFilter from './MultiSelectFilter';
 import SearchSortBar from './SearchSortBar';
 
 function FilterBar() {
+
+  const dispatch = useDispatch()
+
+  // Redux state
+  const { allNotes, isNotesInitialized } = useSelector((state) => state.filter)
 
   const sortOptions = [
     "Date",
     "Class",
     "Title"
   ]
-
-  // Context
-  const { allNotes, isNotesInitialized, updateFilter } = useContext(FilterContext);
-
 
   // Get all unique Classes, Ratings, and Tags from allNotes
   const uniqueClasses = useMemo(() => {
@@ -74,7 +77,7 @@ function FilterBar() {
   const makeFilterHandler = (filterName, setSelected) => (details) => {
     const value = details?.value ?? [];
     setSelected(value);
-    updateFilter({ filterName, updatedData: value });
+    dispatch(updateFilter({ filterName, updatedData: value }))
   };
 
 
@@ -108,12 +111,14 @@ function FilterBar() {
   // Search Bar Handle
   const handleSearchValueChange = (event) => {
     setSearchTermValue(event.target.value)
-    updateFilter({ searchTerm: event.target.value })
+    dispatch(updateFilter({ searchTerm: event.target.value }))
   }
 
   // Sort Handle
   const handleSortValueChange = (details) => {
+    setSortValue(details.value)
     setSelectedSort(details.value)
+    dispatch(updateFilter({ filterName: 'sort', updatedData: details.value }))
   }
 
   return (

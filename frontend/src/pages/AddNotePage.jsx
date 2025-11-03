@@ -1,25 +1,28 @@
 import React, { useState, useEffect, useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useSelector, useDispatch } from 'react-redux'
 import { Fieldset, Button, Box, Container, Stack, Input, Textarea, Flex, Text, HStack } from '@chakra-ui/react'
 import { Toaster, toaster } from "@/components/ui/toaster"
 import { Field } from "@/components/ui/field"
 import { Radio, RadioGroup } from "@/components/ui/radio"
-import { FilterContext } from '../context/filterContext'
 import { useUser } from '../context/userContext'
 import { ErrorContext } from '../context/errorContext'
+import { fetchNotes } from '../features/filter/filterSlice'
 
 import apiRequest from '../lib/apiRequest'
 
 function AddNotePage() {
 
   // Context
-  const { currentFilter, refetchNotes } = useContext(FilterContext);
   const { user, logout } = useUser();
   const { currentError, updateError, errorToaster } = useContext(ErrorContext)
 
+  // Redux States
+  const currentFilter = useSelector(state => state.filter)
 
   // Initialize useNavigate to navigate programmatically
   const navigate = useNavigate()
+  const dispatch = useDispatch()
 
   // State to manage form fields
   const [classColor, setClassColor] = useState('green.200') // Initial color state
@@ -62,8 +65,9 @@ function AddNotePage() {
       // Store the message in state
       setMessage(res.data.message)
 
-      // Fetch the notes from the database
-      refetchNotes();
+      // Fetch the notes from the database via redux
+      // refetchNotes();
+      dispatch(fetchNotes())
 
       // Trigger toaster and delay navigation for toaster display
       setTimeout(() => {
