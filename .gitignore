@@ -1,0 +1,12 @@
+
+# Environment files
+.env
+.env.local
+
+# Node.js dependencies
+node_modules
+
+# Local development files
+*.log
+*.local
+todo.txt
