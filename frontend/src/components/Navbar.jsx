@@ -247,23 +247,28 @@ const Navbar = () => {
             </DrawerHeader>
             <DrawerBody>
               <Box
-                py={2}
+                bg={!currentFilter?.group ? "gray.200" : "transparent"}
+                pt={2}
+                pb={2}
                 cursor={"pointer"}
+                _hover={{ bg: "gray.100" }}
                 onClick={(e) => { handleSelectNoteGroup(e) }}
               >
                 All Groups
               </Box>
 
-              <Separator></Separator>
+              <Separator py={2}></Separator>
 
               {allUniqueGroups && allUniqueGroups.length > 0 ? (
 
                 allUniqueGroups.map((groups) => (
                   <Box
-                    bg={"gray.200"}
+                    // bg={"gray.200"}
+                    bg={currentFilter?.group?.[0] === groups ? "gray.200" : "transparent"}
                     py={2}
                     key={groups}
                     cursor={"pointer"}
+                    _hover={{ bg: "gray.100" }}
                     onClick={(e) => { handleSelectNoteGroup(e) }}
                   >
                     {groups}
