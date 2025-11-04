@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react'
+import { useDispatch, useSelector } from 'react-redux'
 import {
   Stack, HStack,
   Flex,
@@ -21,18 +22,20 @@ import {
 } from "@/components/ui/popover"
 import { Field } from "@/components/ui/field"
 import { Avatar } from "@/components/ui/avatar"
-import { useUser } from '../context/userContext'
 import { useNavigate } from 'react-router-dom'
 import { Toaster, toaster } from "@/components/ui/toaster"
+import { updateUser } from '../features/user/userSlice'
 import apiRequest from '../lib/apiRequest'
 
 
 const UserPage = () => {
-  // Use user data from userContext
-  const { user, logout, updateUser } = useUser()
-
   // Initialize useNavigate to navigate programmatically
   const navigate = useNavigate()
+  const dispatch = useDispatch()
+
+  // Redux States
+  const { user } = useSelector((state) => state.user);
+
 
   // States
   const [profileImg, setProfileImg] = useState(user.profileImage)
@@ -84,12 +87,12 @@ const UserPage = () => {
       })
       console.log("RES:  ", res.data)
 
-      // Call the updateUser function to update state and localStorage
-      await updateUser(updatedData);
+      // Call the updateUser redux action to update redux state
+      await dispatch(updateUser(updatedData));
 
       // Store the message in state
       // setMessage(res.data.message)
-      setMessage("Update successful")
+      setMessage("Updating Profile Successful")
 
       // Redirect to note page
       setTimeout(() => {

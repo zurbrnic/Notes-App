@@ -3,12 +3,12 @@ import filterNotesByCurrentFilter from '../../lib/filterNotes'
 import apiRequest from '../../lib/apiRequest'
 
 
-// Async thunk to fetch notes
+// Async thunk to fetch notes from the endpoint
 export const fetchNotes = createAsyncThunk(
     'filter/fetchNotes',
     async (_, { rejectWithValue }) => {
         try {
-            console.log("FETCH NOTES")
+            console.log("FETCH NOTES THUNK")
             const res = await apiRequest.get('/note')
             console.log(res.data)
             return res.data.data
@@ -37,8 +37,6 @@ const filterSlice = createSlice({
     reducers: {
         // Update current filter (e.g., group, tag)
         updateFilter: (state, action) => {
-
-            console.log("UPdate Filter")
             const { filterName, updatedData, searchTerm = "" } = action.payload
 
             let newFilter = { ...state.currentFilter }
@@ -126,11 +124,9 @@ const filterSlice = createSlice({
                     ...previousGroups,  // Include the existing groups from user.allUniqueGroups
                     ...noteGroups       // Add the new groups from allNotes
                 ])];
-
-                // state.allUniqueGroups
-                console.log("Fetched New Notes  ",state.allUniqueGroups)
             })
             .addCase(fetchNotes.rejected, (state, action) => {
+                console.log("error : ", action.payload)
                 state.error = action.payload
                 state.isLoading = false
             })

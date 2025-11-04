@@ -8,7 +8,6 @@ export const FilterContext = createContext()
 
 export const FilterContextProvider = ({ children }) => {
     // Load dependencies
-    const { logout } = useUser();
 
     // Define States
     // Selected Filter settings 
@@ -73,7 +72,6 @@ export const FilterContextProvider = ({ children }) => {
         // Check last reload timestamp (if > as threshold -> logout)
         if (user.lastReloadTimestamp < currentTime - 1000 * 60 * 60) {
             console.log("FilterContext stored user expired")
-            logout()
             return
         }
 

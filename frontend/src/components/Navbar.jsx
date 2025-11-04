@@ -10,11 +10,8 @@ import apiRequest from "../lib/apiRequest";
 import { Toaster, toaster } from "@/components/ui/toaster"
 import { Switch } from "@chakra-ui/react"
 import { Checkbox } from "@/components/ui/checkbox"
-import { useUser } from "../context/userContext";
-import { SettingsContext } from "../context/settingsContext";
 import { ErrorContext } from "../context/errorContext";
-import { FilterContext } from "../context/filterContext";
-import { logout } from '../features/user/userSlice'
+import { logout, updateUser } from "../features/user/userSlice";
 import { updateFilter, updateUniqueGroupNames, logoutFilter } from '../features/filter/filterSlice'
 
 
@@ -34,8 +31,11 @@ import {
 
 
 const Navbar = () => {
+  // Navigate Hook
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
 
-  // Manage States
+  // Manage local States
   const [message, setMessage] = useState(''); // Store the success message here
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
@@ -43,17 +43,12 @@ const Navbar = () => {
   const [groupTitle, setGroupTitle] = useState(""); // State to track the input value
   const [noteGroups, setNoteGroups] = useState({}); // State to store the array of group titles
 
-  // Import user and settings context
-  const { user, logout, updateUser } = useUser();
-  const { currentSettings, updateSettings } = useContext(SettingsContext);
-  const { currentError, updateError, errorToaster } = useContext(ErrorContext);
-  // const { currentFilter, currentNotes, allNotes, isNotesInitialized, allUniqueGroups, updateUniqueGroupNames, updateFilter, logoutFilterContext } = useContext(FilterContext);
-
+  // Redux States
+  const { user } = useSelector((state) => state.user);
   const { currentFilter, allUniqueGroups } = useSelector(state => state.filter)
 
-  // Navigate Hook
-  const navigate = useNavigate()
-  const dispatch = useDispatch()
+  const { currentError, updateError, errorToaster } = useContext(ErrorContext);
+
 
   // Logout Handler
   const handleLogout = async () => {
@@ -67,9 +62,10 @@ const Navbar = () => {
 
       // Trigger toaster and delay navigation
       setTimeout(() => {
-        // Log the user out by calling the login function from userContext (Reset state and local storage)
-        logout();
-        dispatch(logoutFilter())
+        // Log the user out by calling the logout and logoutFilter action from the redux slicers (Reset filter and user states)
+        dispatch(logout());
+        dispatch(logoutFilter());
+
       }, 2000)  // Delay for 2s to ensure toaster shows
 
     } catch (err) {
@@ -102,29 +98,27 @@ const Navbar = () => {
 
   // Settings Handler
   const handleSaveSettings = async () => {
-    console.log("Handle Save Settings")
-
     setIsDrawerOpen(false); // Close the drawer after saving
     setIsLoading(true)
 
     const updatedDatas = {
-      settings: currentSettings,
+      settings: user.settings,
     };
 
     try {
 
       // PUT request to API login endpoint
       const res = await apiRequest.put(`user/${user.id}`, {
-        settings: currentSettings,
+        settings: user.settings,
       })
       console.log("RES:  ", res.data.message, res.data)
 
       // Call the updateUser function to update state and localStorage
-      await updateUser(updatedDatas);
+      await dispatch(updateUser(updatedDatas));
 
       // Store the message in state
       // setMessage(res.data.message)
-      setMessage("Update successful")
+      setMessage("Update Settings successful")
 
       // Redirect to note page
       setTimeout(() => {
@@ -143,8 +137,9 @@ const Navbar = () => {
       if (err.response?.data?.status == 401) {
         // Delay navigation to show toast
         setTimeout(() => {
-          // Log the user out by calling the login function from userContext (Reset state and local storage)
-          logout();
+          // Log the user out by calling the logout action from the redux slicer (Reset state)
+          dispatch(logout());
+          dispatch(logoutFilter())
           // Set loading state to false
           setIsLoading(false)
           // Navigate to login page if cookie expired
@@ -168,9 +163,8 @@ const Navbar = () => {
     event.preventDefault();   // Prevent default behavior
     event.stopPropagation();  // Stop event from bubbling
 
-
     // Modify the value based on the key
-    let oldValue = currentSettings.spotlight;
+    let oldValue = user.settings.spotlight;
     let newValue = value;
 
     // Check if the key is spotlight and modify value (append to array for example)
@@ -188,7 +182,12 @@ const Navbar = () => {
       newValue = [value];
     }
 
-    updateSettings({ "spotlight": newValue });
+    dispatch(updateUser({
+      settings: {
+        ...user.settings,
+        spotlight: newValue
+      }
+    }));
   };
 
 
@@ -426,12 +425,12 @@ const Navbar = () => {
                     </Blockquote.Content>
                   </Blockquote.Root>
 
-                  {user && user.settings && currentSettings.spotlight && (
+                  {user && user.settings && user.settings.spotlight && (
                     <HStack gap="5">
                       {["1", "2", "3", "4", "5"].map((value) => (
                         <Checkbox
                           key={value}
-                          checked={currentSettings.spotlight.includes(value) ? true : false}
+                          checked={user.settings.spotlight.includes(value) ? true : false}
                           onClick={() => handleSpotlightChange({ key: "spotlight", value })}
                         >
                           {value}

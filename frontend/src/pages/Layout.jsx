@@ -1,8 +1,8 @@
-import { Box, Flex, Container } from "@chakra-ui/react"
-import Navbar from "../components/Navbar"
 import { Navigate, Outlet } from "react-router-dom"
-import { useContext } from "react"
-import { useUser } from "../context/userContext"
+import { useSelector } from "react-redux"
+import { Box, Flex, Container } from "@chakra-ui/react"
+
+import Navbar from "../components/Navbar"
 
 function Layout() {
     // Layout for pages without authentification
@@ -21,7 +21,7 @@ function Layout() {
 function RequireAuth() {
     // Layout for pages with authentification
 
-    const { user } = useUser()
+    const { user } = useSelector((state) => state.user);
 
     if (!user) return <Navigate to="/login" />
     else {

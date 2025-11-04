@@ -9,7 +9,6 @@ import formatCreatedAt from '../lib/formatDate'
 import NoNotesPlaceholder from './NoNotesPlaceholder'
 import LoadingNoteSkeleton from './LoadingNoteSkeleton'
 import SectionTitle from './sectionTitle'
-import { SettingsContext } from '../context/settingsContext'
 
 /* Either show:
     - Notes with a specific rating or higher (set in the settings)
@@ -22,8 +21,7 @@ function FocusBar(props) {
 
   // Redux States
   const { currentNotes } = useSelector(state => state.filter);
-
-  const { currentSettings } = useContext(SettingsContext);
+  const { user } = useSelector((state) => state.user);
 
   // Get Expanded value from Section Title component
   const expandedValueSectionTitle = (expandedStateChild) => {
@@ -85,7 +83,7 @@ function FocusBar(props) {
   // Filter the notes where the rating equals the currentSettings spotlight property
   let filteredNotes = [];
   if (Object.keys(currentNotes).length > 0) {
-    filteredNotes = Object.values(currentNotes).filter(note => currentSettings.spotlight.includes(note.rating))
+    filteredNotes = Object.values(currentNotes).filter(note => user.settings.spotlight.includes(note.rating))
   };
 
 

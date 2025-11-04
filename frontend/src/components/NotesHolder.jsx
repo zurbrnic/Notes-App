@@ -54,9 +54,9 @@ function NotesHolder(props) {
 
 
   // Optional: refetch notes when error or empty list
-  useEffect(() => {
-    if (error) console.error('Error:', error)
-  }, [error])
+  // useEffect(() => {
+  //   if (error) console.error('Error:', error)
+  // }, [error])
 
 
 

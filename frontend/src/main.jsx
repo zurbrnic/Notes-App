@@ -4,7 +4,6 @@ import App from './App.jsx';
 import { Provider } from "@/components/ui/provider";
 import { Provider as ReduxProvider } from 'react-redux'
 import { BrowserRouter } from "react-router-dom";
-import { UserProvider } from "./context/userContext";
 import { FilterContextProvider } from './context/filterContext.jsx';
 import { ErrorContextProvider } from './context/errorContext.jsx';
 import { SettingsContextProvider } from './context/settingsContext.jsx';
@@ -19,13 +18,11 @@ createRoot(document.getElementById('root')).render(
       <PersistGate loading={null} persistor={persistor}>
         <Provider >
           <ErrorContextProvider>
-            <UserProvider>
-              <FilterContextProvider>
-                <SettingsContextProvider>
-                  <App />
-                </SettingsContextProvider>
-              </FilterContextProvider>
-            </UserProvider>
+            <FilterContextProvider>
+              <SettingsContextProvider>
+                <App />
+              </SettingsContextProvider>
+            </FilterContextProvider>
           </ErrorContextProvider>
         </Provider>
       </PersistGate>

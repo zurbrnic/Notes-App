@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useContext } from 'react'
 import { Link, useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux'
 import { Fieldset, Button, Box, Container, Stack, Input, Flex, Text, HStack, VStack } from '@chakra-ui/react'
 import { Field } from "@/components/ui/field"
 import { Toaster, toaster } from "@/components/ui/toaster"
@@ -7,22 +8,19 @@ import { PasswordInput, } from "@/components/ui/password-input"
 import { useForm } from "react-hook-form"
 import apiRequest from '../lib/apiRequest';
 import axios from 'axios';
-import { useUser } from '../context/userContext';
-import { SettingsContext } from '../context/settingsContext';
+import { setUser } from '../features/user/userSlice'
+
 
 
 const LoginPage = () => {
-  // States
+  // Initialize useNavigate to navigate programmatically
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
+
+  // Local States
   const [error, setError] = useState("");
   const [message, setMessage] = useState(''); // Store the success message here
   const [isLoading, setIsLoading] = useState(false);
-
-  // Get the login function from context
-  const { updateUser } = useUser();
-  const { currentSettings, initializeSettings } = useContext(SettingsContext);
-
-  // Initialize useNavigate to navigate programmatically
-  const navigate = useNavigate()
 
   // Initialize form with react-hook-form
   const {
@@ -48,10 +46,10 @@ const LoginPage = () => {
       console.log("RES:  ", res.data.message, res.data.userdata)
 
       // Log the user in by calling the update function from userContext
-      updateUser(res.data.userdata);
+      dispatch(setUser(res.data.userdata))
 
       // Update the settings context with the stored settings
-      initializeSettings(res.data.userdata.settings)
+      // initializeSettings(res.data.userdata.settings)
 
       // Store the message in state
       setMessage(res.data.message)

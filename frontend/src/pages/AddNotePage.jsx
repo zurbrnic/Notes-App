@@ -5,24 +5,22 @@ import { Fieldset, Button, Box, Container, Stack, Input, Textarea, Flex, Text, H
 import { Toaster, toaster } from "@/components/ui/toaster"
 import { Field } from "@/components/ui/field"
 import { Radio, RadioGroup } from "@/components/ui/radio"
-import { useUser } from '../context/userContext'
 import { ErrorContext } from '../context/errorContext'
 import { fetchNotes } from '../features/filter/filterSlice'
 
 import apiRequest from '../lib/apiRequest'
 
 function AddNotePage() {
+  // Initialize useNavigate to navigate programmatically
+  const navigate = useNavigate()
+  const dispatch = useDispatch()
 
   // Context
-  const { user, logout } = useUser();
   const { currentError, updateError, errorToaster } = useContext(ErrorContext)
 
   // Redux States
   const currentFilter = useSelector(state => state.filter)
 
-  // Initialize useNavigate to navigate programmatically
-  const navigate = useNavigate()
-  const dispatch = useDispatch()
 
   // State to manage form fields
   const [classColor, setClassColor] = useState('green.200') // Initial color state
@@ -43,10 +41,8 @@ function AddNotePage() {
 
   // Add Note Handler
   const addNoteHandler = async () => {
-    console.log("Add Note")
     setIsLoading(true)
     setError("")
-    console.log("Group Name : ", group)
 
     try {
       // POST to add note endpoint
@@ -87,7 +83,7 @@ function AddNotePage() {
         // Delay navigation to show toast
         setTimeout(() => {
           // Log the user out by calling the logout function from userContext (Reset state and local storage)
-          logout();
+          dispatch(logout());
           // Set loading state to false
           setIsLoading(false)
           // Navigate to login page if cookie expired

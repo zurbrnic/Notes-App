@@ -12,54 +12,30 @@ import FilterBar from '../components/FilterBar'
 import NotesHolder from '../components/NotesHolder'
 
 import { ErrorContext } from '../context/errorContext'
-import { useUser } from '../context/userContext'
 import apiRequest from '../lib/apiRequest'
 
 
 const NotePage = () => {
-  
-  // Context
-  const { user, logout, updateUser } = useUser();
-  const { currentError, updateError, errorToaster } = useContext(ErrorContext);
-  // const { user } = useSelector(state => state.user)
-  
-  // Redux States
-  const { currentFilter, allNotes, isLoading, error } = useSelector(state => state.filter)
-
-  // States
-  const [loading, setLoading] = useState(true)  // State to track if notes have been loaded
-
   // Initialize useNavigate to navigate programmatically
   const navigate = useNavigate()
   const dispatch = useDispatch()
 
+  // Context
+  const { currentError, updateError, errorToaster } = useContext(ErrorContext);
 
-  // Initialize Load notes function when the /note page is loaded and no user is stored in the local storage
-  // useEffect(() => {
-  //   // console.log("NotePage useEffect", isNotesInitialized)
-  //   if (!isNotesInitialized) return; // Wait until context has initialized
+  // Redux States
+  const { currentFilter, allNotes, isLoading, error } = useSelector(state => state.filter)
+  const { user } = useSelector((state) => state.user);
 
-  //   // Only run this effect once currentNotes and allNotes context states are initialized
-  //   if (isNotesInitialized) {
-  //     if (Object.keys(allNotes).length > 0) {
-  //       setLoading(false);
-  //       // console.log("No RELOAD");
-  //       console.log(Object.values(allNotes));
-  //     } else {
-  //       loadNotes();
-  //       // console.log("RELOAD");
-  //       // console.log("NotePage useEffect refetch:" , allNotes);
-  //     }
-  //   }
-  // }, [allNotes, isNotesInitialized]);  // Run effect only when notes are initialized
 
+  // Fetch notes from the API Endpoint everytime the user or the note redux states are changed
   useEffect(() => {
-    console.log("USER:  ", user)
     if (!user) return navigate('/login')
-      console.log("Note Page Loaded")
+    console.log("Note Page Loaded")
     if (allNotes.length === 0) dispatch(fetchNotes())
   }, [dispatch, user, allNotes])
 
+  // Check if user is authorized
   useEffect(() => {
     if (error === 'Unauthorized') {
       dispatch(logout())
