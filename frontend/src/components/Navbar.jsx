@@ -1,4 +1,4 @@
-import React, { useContext, useEffect, useState } from "react"
+import { useContext, useEffect, useState } from "react"
 import { useSelector, useDispatch } from "react-redux"
 import { Button, Box, Container, Flex, Text, HStack, VStack, Separator, Blockquote, Popover, Portal, Input, Group } from '@chakra-ui/react'
 import { Link, useNavigate } from 'react-router-dom';
@@ -6,16 +6,6 @@ import { FaRegPlusSquare, FaList } from "react-icons/fa";
 import { IoIosSettings } from "react-icons/io";
 import { MdLogin, MdLogout } from "react-icons/md";
 import { Avatar } from "@/components/ui/avatar"
-import apiRequest from "../lib/apiRequest";
-import { Toaster, toaster } from "@/components/ui/toaster"
-import { Switch } from "@chakra-ui/react"
-import { Checkbox } from "@/components/ui/checkbox"
-import { ErrorContext } from "../context/errorContext";
-import { logout, updateUser } from "../features/user/userSlice";
-import { updateFilter, updateUniqueGroupNames, logoutFilter } from '../features/filter/filterSlice'
-
-
-
 import {
   DrawerActionTrigger,
   DrawerBackdrop,
@@ -28,6 +18,14 @@ import {
   DrawerTitle,
   DrawerTrigger,
 } from "@/components/ui/drawer"
+import { Toaster, toaster } from "@/components/ui/toaster"
+import { Switch } from "@chakra-ui/react"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ErrorContext } from "../context/errorContext";
+import { logout, updateUser } from "../features/user/userSlice";
+import { updateFilter, updateUniqueGroupNames, logoutFilter } from '../features/filter/filterSlice'
+import apiRequest from "../lib/apiRequest";
+
 
 
 const Navbar = () => {
@@ -41,7 +39,6 @@ const Navbar = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);  // Track the drawer open state
   const [groupTitle, setGroupTitle] = useState(""); // State to track the input value
-  const [noteGroups, setNoteGroups] = useState({}); // State to store the array of group titles
 
   // Redux States
   const { user } = useSelector((state) => state.user);
@@ -106,15 +103,14 @@ const Navbar = () => {
     };
 
     try {
-
-      // PUT request to API login endpoint
+      // PUT request to API user endpoint
       const res = await apiRequest.put(`user/${user.id}`, {
         settings: user.settings,
       })
       console.log("RES:  ", res.data.message, res.data)
 
       // Call the updateUser function to update state and localStorage
-      await dispatch(updateUser(updatedDatas));
+      dispatch(updateUser(updatedDatas));
 
       // Store the message in state
       // setMessage(res.data.message)
@@ -370,6 +366,87 @@ const Navbar = () => {
                   Logout
                 </Button>
               </Box>
+
+              {/* Settings Drawer */}
+              <DrawerRoot isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
+                <DrawerBackdrop />
+                <DrawerTrigger px={0} asChild>
+                  <Button variant={"ghost"} size={{ base: "md", sm: "md" }} onClick={() => setIsDrawerOpen(true)}>
+                    <IoIosSettings />
+                  </Button>
+                </DrawerTrigger>
+                <DrawerContent>
+                  <DrawerHeader>
+                    <DrawerTitle>Settings</DrawerTitle>
+                  </DrawerHeader>
+                  <DrawerBody>
+                    <VStack gap={"5"} alignItems={"left"}>
+                      <Separator />
+                      <Text fontWeight={"bold"}>
+                        A
+                      </Text>
+                      <Switch.Root>
+                        <Switch.HiddenInput />
+                        <Switch.Label>Label</Switch.Label>
+                        <Switch.Control>
+                          <Switch.Thumb />
+                        </Switch.Control>
+                      </Switch.Root>
+
+                      <Separator />
+                      <Text fontWeight={"bold"}>
+                        Notes Spotlight
+                      </Text>
+                      <Blockquote.Root>
+                        <Blockquote.Content>
+                          Select which notes should be included in the Notes Spotlight based on their rating.
+                        </Blockquote.Content>
+                      </Blockquote.Root>
+
+                      {user && user.settings && user.settings.spotlight && (
+                        <HStack gap="5">
+                          {["1", "2", "3", "4", "5"].map((value) => (
+                            <Checkbox
+                              key={value}
+                              checked={user.settings.spotlight.includes(value) ? true : false}
+                              onClick={() => handleSpotlightChange({ key: "spotlight", value })}
+                            >
+                              {value}
+                            </Checkbox>
+                          ))}
+                        </HStack>
+                      )}
+
+                      <Separator />
+                      <Text fontWeight={"bold"}>
+                        Setting 3
+                      </Text>
+                      <Blockquote.Root>
+                        <Blockquote.Content>
+                          Select
+                        </Blockquote.Content>
+                      </Blockquote.Root>
+
+                    </VStack>
+                  </DrawerBody>
+                  <DrawerFooter>
+                    <DrawerActionTrigger asChild>
+                      <Button variant="outline" onClick={() => setIsDrawerOpen(false)}>Cancel</Button>
+                    </DrawerActionTrigger>
+                    <Button onClick={() => { handleSaveSettings() }}>Save</Button>
+                  </DrawerFooter>
+                  <DrawerCloseTrigger />
+                </DrawerContent>
+              </DrawerRoot>
+
+              {/* User profile image/link */}
+              <Link to={"/user"}>
+                <Avatar
+                  name="ProfileIcon"
+                  src={user.profileImage}
+                />
+              </Link>
+
             </>
           ) : (
             <>
@@ -392,87 +469,6 @@ const Navbar = () => {
                 </Link>
               </Box>
             </>
-          )}
-
-          {/* Settings Drawer */}
-          <DrawerRoot isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
-            <DrawerBackdrop />
-            <DrawerTrigger px={0} asChild>
-              <Button variant={"ghost"} size={{ base: "md", sm: "md" }} onClick={() => setIsDrawerOpen(true)}>
-                <IoIosSettings />
-              </Button>
-            </DrawerTrigger>
-            <DrawerContent>
-              <DrawerHeader>
-                <DrawerTitle>Settings</DrawerTitle>
-              </DrawerHeader>
-              <DrawerBody>
-                <VStack gap={"5"} alignItems={"left"}>
-                  <Separator />
-                  <Text fontWeight={"bold"}>
-                    A
-                  </Text>
-                  <Switch.Root>
-                    <Switch.HiddenInput />
-                    <Switch.Label>Label</Switch.Label>
-                    <Switch.Control>
-                      <Switch.Thumb />
-                    </Switch.Control>
-                  </Switch.Root>
-
-                  <Separator />
-                  <Text fontWeight={"bold"}>
-                    Notes Spotlight
-                  </Text>
-                  <Blockquote.Root>
-                    <Blockquote.Content>
-                      Select which notes should be included in the Notes Spotlight based on their rating.
-                    </Blockquote.Content>
-                  </Blockquote.Root>
-
-                  {user && user.settings && user.settings.spotlight && (
-                    <HStack gap="5">
-                      {["1", "2", "3", "4", "5"].map((value) => (
-                        <Checkbox
-                          key={value}
-                          checked={user.settings.spotlight.includes(value) ? true : false}
-                          onClick={() => handleSpotlightChange({ key: "spotlight", value })}
-                        >
-                          {value}
-                        </Checkbox>
-                      ))}
-                    </HStack>
-                  )}
-
-                  <Separator />
-                  <Text fontWeight={"bold"}>
-                    Setting 3
-                  </Text>
-                  <Blockquote.Root>
-                    <Blockquote.Content>
-                      Select
-                    </Blockquote.Content>
-                  </Blockquote.Root>
-
-                </VStack>
-              </DrawerBody>
-              <DrawerFooter>
-                <DrawerActionTrigger asChild>
-                  <Button variant="outline" onClick={() => setIsDrawerOpen(false)}>Cancel</Button>
-                </DrawerActionTrigger>
-                <Button onClick={() => { handleSaveSettings() }}>Save</Button>
-              </DrawerFooter>
-              <DrawerCloseTrigger />
-            </DrawerContent>
-          </DrawerRoot>
-
-          {user && (
-            <Link to={"/user"}>
-              <Avatar
-                name="ProfileIcon"
-                src={user.profileImage}
-              />
-            </Link>
           )}
 
         </HStack>

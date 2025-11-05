@@ -45,7 +45,7 @@ const LoginPage = () => {
       })
       console.log("RES:  ", res.data.message, res.data.userdata)
 
-      // Log the user in by calling the update function from userContext
+      // Log the user in by calling the setUser action from the redux userSlice
       dispatch(setUser(res.data.userdata))
 
       // Update the settings context with the stored settings

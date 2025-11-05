@@ -7,6 +7,7 @@ import { Field } from "@/components/ui/field"
 import { Radio, RadioGroup } from "@/components/ui/radio"
 import { ErrorContext } from '../context/errorContext'
 import { fetchNotes } from '../features/filter/filterSlice'
+import { logout } from '../features/user/userSlice'
 
 import apiRequest from '../lib/apiRequest'
 
@@ -82,7 +83,7 @@ function AddNotePage() {
       if (err.response?.data?.status == 401) {
         // Delay navigation to show toast
         setTimeout(() => {
-          // Log the user out by calling the logout function from userContext (Reset state and local storage)
+          // Log the user out by calling the logout action (reset redux state)
           dispatch(logout());
           // Set loading state to false
           setIsLoading(false)

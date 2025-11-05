@@ -69,7 +69,7 @@ const NotePage = () => {
   //     if (err.response?.data?.status == 401) {
   //       // Delay navigation to show toast
   //       setTimeout(() => {
-  //         // Log the user out by calling the login function from userContext (Reset state and local storage)
+  //         // Log the user out by calling the loout action (Reset state)
   //         logout();
   //         // Set loading state to false
   //         setLoading(false)
@@ -92,7 +92,7 @@ const NotePage = () => {
   return (
 
     // Conditional: 
-    // If no group filter is selected in the filterContext, the notepage shows the all group view
+    // If no group filter is selected in the redux currentfilter state, the notepage shows the all group view
 
     // Else the note page shows the single group view 
     <Container className="note-page-content" p={0} maxW="container.lg" >

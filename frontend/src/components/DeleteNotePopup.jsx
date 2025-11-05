@@ -27,7 +27,6 @@ function DeleteNotePopup({ noteId, closeDialog }) {
 
     // Error Context
     const { currentError, updateError, errorToaster } = useContext(ErrorContext)
-    // FilterContext
 
     // Initialize useNavigate to navigate programmatically
     const navigate = useNavigate()

@@ -1,24 +1,4 @@
 import { createSlice, createAsyncThunk } from '@reduxjs/toolkit'
-// import { persistor } from '../../store/store';
-
-// export const fetchCurrentUser = createAsyncThunk(
-//     "user/fetchCurrentUser",
-//     async ({ name, pw }, thunkAPI) => {
-//         console.log("FetchCurrentUser", name, pw)
-//         try {
-//             const res = await apiRequest.post("/auth/login", {
-//                 name,
-//                 pw
-//             })
-//             console.log("RES:  ", res.data.message, res.data.userdata)
-
-//             return res.data;
-//         } catch (err) {
-//             return thunkAPI.rejectWithValue(err.response?.data || "Not authenticated");
-//         }
-//     }
-// );
-
 
 const initialState = {
     user: null,
