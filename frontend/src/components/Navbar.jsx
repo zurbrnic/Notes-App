@@ -1,31 +1,16 @@
-import { useContext, useEffect, useState } from "react"
+import { useCallback, useContext, useEffect, useState, memo } from "react"
 import { useSelector, useDispatch } from "react-redux"
-import { Button, Box, Container, Flex, Text, HStack, VStack, Separator, Blockquote, Popover, Portal, Input, Group } from '@chakra-ui/react'
+import { Button, Box, Container, Flex, Text, HStack } from '@chakra-ui/react'
 import { Link, useNavigate } from 'react-router-dom';
-import { FaRegPlusSquare, FaList } from "react-icons/fa";
-import { IoIosSettings } from "react-icons/io";
-import { MdLogin, MdLogout } from "react-icons/md";
 import { Avatar } from "@/components/ui/avatar"
-import {
-  DrawerActionTrigger,
-  DrawerBackdrop,
-  DrawerBody,
-  DrawerCloseTrigger,
-  DrawerContent,
-  DrawerFooter,
-  DrawerHeader,
-  DrawerRoot,
-  DrawerTitle,
-  DrawerTrigger,
-} from "@/components/ui/drawer"
 import { Toaster, toaster } from "@/components/ui/toaster"
-import { Switch } from "@chakra-ui/react"
-import { Checkbox } from "@/components/ui/checkbox"
+import SettingsDrawer from "./SettingsDrawer";
+import NoteGroupsDrawer from "./NoteGroupsDrawer";
+import AuthButtonsNavbar from "./AuthButtonsNavbar"
 import { ErrorContext } from "../context/errorContext";
 import { logout, updateUser } from "../features/user/userSlice";
 import { updateFilter, updateUniqueGroupNames, logoutFilter } from '../features/filter/filterSlice'
 import apiRequest from "../lib/apiRequest";
-
 
 
 const Navbar = () => {
@@ -37,8 +22,6 @@ const Navbar = () => {
   const [message, setMessage] = useState(''); // Store the success message here
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);  // Track the drawer open state
-  const [groupTitle, setGroupTitle] = useState(""); // State to track the input value
 
   // Redux States
   const { user } = useSelector((state) => state.user);
@@ -95,7 +78,6 @@ const Navbar = () => {
 
   // Settings Handler
   const handleSaveSettings = async () => {
-    setIsDrawerOpen(false); // Close the drawer after saving
     setIsLoading(true)
 
     const updatedDatas = {
@@ -188,27 +170,23 @@ const Navbar = () => {
 
 
   // Add Note Group Handler
-  const handleAddNoteGroup = async () => {
-    console.log("Handle Add Note Group")
+  const handleAddNoteGroup = useCallback((groupTitle) => {
     if (groupTitle.trim()) { // Ensure input is not empty or just whitespace
-      // Update the state by appending the new group (if not already present)
       dispatch(updateUniqueGroupNames(groupTitle));
-      setGroupTitle(""); // Clear input field after adding
     }
-  };
+  },
+    [dispatch]
+  );
 
 
   // Select Note Group Handler
-  const handleSelectNoteGroup = async (event) => {
-    if (event.target.innerHTML === "All Groups") {
-      dispatch(updateFilter({ filterName: "group", updatedData: [] }))
-      navigate("/note")
-    }
-    else {
-      dispatch(updateFilter({ filterName: "group", updatedData: [event.target.innerHTML] }))
-      navigate("/note")
-    }
-  };
+  const handleSelectNoteGroup = useCallback((group) => {
+    const updatedData = group ? [group] : [];
+    dispatch(updateFilter({ filterName: "group", updatedData }))
+    navigate("/note")
+  },
+    [dispatch, navigate]
+  );
 
 
 
@@ -228,97 +206,12 @@ const Navbar = () => {
         justifyContent={'space-between'}
       // flexDir={{ base: "column", sm: "row" }}
       >
-
-        {/* Drawer for Navigation Menu */}
-        <DrawerRoot size={"xs"} placement={"start"} trapFocus={false}>
-          <DrawerBackdrop />
-          <DrawerTrigger asChild>
-            <Button variant={"ghost"} size={{ base: "sm", sm: "md" }}>
-              <FaList />
-            </Button>
-          </DrawerTrigger>
-          <DrawerContent>
-            <DrawerHeader>
-              <DrawerTitle>Note Groups</DrawerTitle>
-            </DrawerHeader>
-            <DrawerBody>
-              <Box
-                bg={!currentFilter?.group ? "gray.200" : "transparent"}
-                pt={2}
-                pb={2}
-                cursor={"pointer"}
-                _hover={{ bg: "gray.100" }}
-                onClick={(e) => { handleSelectNoteGroup(e) }}
-              >
-                All Groups
-              </Box>
-
-              <Separator py={2}></Separator>
-
-              {allUniqueGroups && allUniqueGroups.length > 0 ? (
-
-                allUniqueGroups.map((groups) => (
-                  <Box
-                    // bg={"gray.200"}
-                    bg={currentFilter?.group?.[0] === groups ? "gray.200" : "transparent"}
-                    py={2}
-                    key={groups}
-                    cursor={"pointer"}
-                    _hover={{ bg: "gray.100" }}
-                    onClick={(e) => { handleSelectNoteGroup(e) }}
-                  >
-                    {groups}
-                  </Box>
-                ))
-
-              ) : (
-                <Text>No groups available.</Text> // Display a message if there are no groups
-              )}
-
-              {/* Add Note Group Popover */}
-              <Popover.Root >
-                <Popover.Trigger asChild>
-                  <Button
-                    m={10}
-                  >
-                    Add new group
-                  </Button>
-                </Popover.Trigger>
-                <Portal>
-                  <Popover.Positioner>
-                    <Popover.Content>
-                      <Popover.Arrow />
-                      <Popover.Body>
-                        <Popover.Title fontWeight="medium">Title of new Note Group</Popover.Title>
-                        <Text my="4">
-                          Define a Title of the new Note Group:
-                        </Text>
-
-                        <Group attached w="full" maxW="sm">
-                          <Input
-                            onChange={(e) => setGroupTitle(e.target.value)} // Update the state with input value
-                            placeholder="Group Title"
-                          />
-                          <Button
-                            bg="bg.subtle"
-                            variant="outline"
-                            onClick={() => { handleAddNoteGroup() }}
-                          >
-                            Add
-                          </Button>
-                        </Group>
-                      </Popover.Body>
-                    </Popover.Content>
-                  </Popover.Positioner>
-                </Portal>
-              </Popover.Root>
-
-
-            </DrawerBody>
-            <DrawerFooter></DrawerFooter>
-            <DrawerCloseTrigger />
-          </DrawerContent>
-        </DrawerRoot>
+        <NoteGroupsDrawer
+          allUniqueGroups={allUniqueGroups}
+          currentFilter={currentFilter}
+          onSelect={handleSelectNoteGroup}
+          onAdd={handleAddNoteGroup}
+        />
 
         <Text
           fontSize={{ base: "24pt", sm: "36pt" }}
@@ -330,147 +223,23 @@ const Navbar = () => {
         </Text>
 
         <HStack spacing={0} alignItems={'center'} gap={0}>
-          {/* Conditionally render Login or Logout based on user */}
-          {user ? (
-            <>
-              {/* Add note for base (mobile) screens */}
-              <Box display={{ base: "inline", sm: "none" }} px={0}>
-                <Link to={"/addnote"} px={0}>
-                  <Button variant="ghost" size="md" px={0}>
-                    <FaRegPlusSquare />
-                  </Button>
-                </Link>
-              </Box>
 
-              {/* Add note for sm and above */}
-              <Box display={{ base: "none", sm: "inline" }}>
-                <Link to={"/addnote"}>
-                  <Button variant="ghost" size="md">
-                    <FaRegPlusSquare />
-                    Add Note
-                  </Button>
-                </Link>
-              </Box>
+          <AuthButtonsNavbar user={user} onLogout={handleLogout} />
 
-              {/* Logout for base (mobile) screens */}
-              <Box display={{ base: "inline", sm: "none" }} px={0}>
-                <Button variant={"ghost"} size={{ base: "md", sm: "md" }} px={0} onClick={() => { handleLogout() }}>
-                  <MdLogout />
-                </Button>
-              </Box>
+          <SettingsDrawer
+            user={user}
+            onChange={handleSpotlightChange}
+            onSave={handleSaveSettings}
+          />
 
-              {/* Logout for sm and above */}
-              <Box display={{ base: "none", sm: "inline" }}>
-                <Button variant={"ghost"} size={{ base: "sm", sm: "md" }} onClick={() => { handleLogout() }}>
-                  <MdLogout />
-                  Logout
-                </Button>
-              </Box>
-
-              {/* Settings Drawer */}
-              <DrawerRoot isOpen={isDrawerOpen} onClose={() => setIsDrawerOpen(false)}>
-                <DrawerBackdrop />
-                <DrawerTrigger px={0} asChild>
-                  <Button variant={"ghost"} size={{ base: "md", sm: "md" }} onClick={() => setIsDrawerOpen(true)}>
-                    <IoIosSettings />
-                  </Button>
-                </DrawerTrigger>
-                <DrawerContent>
-                  <DrawerHeader>
-                    <DrawerTitle>Settings</DrawerTitle>
-                  </DrawerHeader>
-                  <DrawerBody>
-                    <VStack gap={"5"} alignItems={"left"}>
-                      <Separator />
-                      <Text fontWeight={"bold"}>
-                        A
-                      </Text>
-                      <Switch.Root>
-                        <Switch.HiddenInput />
-                        <Switch.Label>Label</Switch.Label>
-                        <Switch.Control>
-                          <Switch.Thumb />
-                        </Switch.Control>
-                      </Switch.Root>
-
-                      <Separator />
-                      <Text fontWeight={"bold"}>
-                        Notes Spotlight
-                      </Text>
-                      <Blockquote.Root>
-                        <Blockquote.Content>
-                          Select which notes should be included in the Notes Spotlight based on their rating.
-                        </Blockquote.Content>
-                      </Blockquote.Root>
-
-                      {user && user.settings && user.settings.spotlight && (
-                        <HStack gap="5">
-                          {["1", "2", "3", "4", "5"].map((value) => (
-                            <Checkbox
-                              key={value}
-                              checked={user.settings.spotlight.includes(value) ? true : false}
-                              onClick={() => handleSpotlightChange({ key: "spotlight", value })}
-                            >
-                              {value}
-                            </Checkbox>
-                          ))}
-                        </HStack>
-                      )}
-
-                      <Separator />
-                      <Text fontWeight={"bold"}>
-                        Setting 3
-                      </Text>
-                      <Blockquote.Root>
-                        <Blockquote.Content>
-                          Select
-                        </Blockquote.Content>
-                      </Blockquote.Root>
-
-                    </VStack>
-                  </DrawerBody>
-                  <DrawerFooter>
-                    <DrawerActionTrigger asChild>
-                      <Button variant="outline" onClick={() => setIsDrawerOpen(false)}>Cancel</Button>
-                    </DrawerActionTrigger>
-                    <Button onClick={() => { handleSaveSettings() }}>Save</Button>
-                  </DrawerFooter>
-                  <DrawerCloseTrigger />
-                </DrawerContent>
-              </DrawerRoot>
-
-              {/* User profile image/link */}
-              <Link to={"/user"}>
-                <Avatar
-                  name="ProfileIcon"
-                  src={user.profileImage}
-                />
-              </Link>
-
-            </>
-          ) : (
-            <>
-              {/* Login for base (mobile) screens */}
-              <Box display={{ base: "inline", sm: "none" }} px={0}>
-                <Link to={"/login"} px={0}>
-                  <Button variant={"ghost"} size={{ base: "md", sm: "md" }} px={0} >
-                    <MdLogin />
-                  </Button>
-                </Link>
-              </Box>
-
-              {/* Login for sm and above */}
-              <Box display={{ base: "none", sm: "inline" }}>
-                <Link to={"/login"}>
-                  <Button variant={"ghost"} size={{ base: "sm", sm: "md" }} >
-                    <MdLogin />
-                    Login
-                  </Button>
-                </Link>
-              </Box>
-            </>
+          {user && (
+            <Link to={"/user"}>
+              <Avatar
+                name="ProfileIcon"
+                src={user.profileImage}
+              />
+            </Link>
           )}
-
         </HStack>
 
         <Toaster></Toaster>
