@@ -36,6 +36,7 @@ const LoginPage = () => {
 
     const username = data.username
     const password = data.password
+console.log("ENV", import.meta.env.VITE_API_URL)
 
     try {
       // POST request to API login endpoint

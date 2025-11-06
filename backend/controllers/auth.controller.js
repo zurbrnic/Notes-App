@@ -74,7 +74,7 @@ export const login = async (req, res) => {
             httpOnly: true,
             maxAge: tokenAge,
             secure: process.env.NODE_ENV === 'production', // Ensures cookies are only sent over HTTPS in production // PRODUCTION CHANGE
-            sameSite: 'Strict', // 
+            sameSite: 'None', // DEV: Strict
         }).status(201).json({ status: 201, message: "Login successful", userdata: userInfo });
 
 

@@ -21,7 +21,7 @@ const PORT = process.env.PORT || 3000;
 
 // Middleware setup
 app.use(cors({origin: process.env.CLIENT_URL, credentials: true}))
-app.use(express.json());    // Allows json in the req body 
+app.use(express.json());      // Allows json in the req body 
 app.use(express.urlencoded());
 app.use(cookieParser());
 
