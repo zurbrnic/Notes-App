@@ -8,9 +8,9 @@ export const fetchNotes = createAsyncThunk(
     'filter/fetchNotes',
     async (_, { rejectWithValue }) => {
         try {
-            console.log("FETCH NOTES THUNK")
+            // console.log("FETCH NOTES THUNK")
             const res = await apiRequest.get('/note')
-            console.log(res.data)
+            // console.log(res.data)
             return res.data.data
         } catch (err) {
             return rejectWithValue(err.response?.data?.message || 'Error fetching notes')

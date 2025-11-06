@@ -11,7 +11,6 @@ const userSlice = createSlice({
     reducers: {
         // Set user on login or initial load
         setUser: (state, action) => {
-            console.log("Set user: ", action.payload)
             state.user = action.payload
             state.isLoggedIn = true
         },

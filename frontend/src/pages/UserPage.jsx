@@ -88,7 +88,7 @@ const UserPage = () => {
       console.log("RES:  ", res.data)
 
       // Call the updateUser redux action to update redux state
-      await dispatch(updateUser(updatedData));
+      dispatch(updateUser(updatedData));
 
       // Store the message in state
       // setMessage(res.data.message)
