@@ -1,21 +1,15 @@
 import React, { useContext, useEffect, useState } from 'react'
 import { Fieldset, Button, Box, Container, Stack, Input, Textarea, Flex, Text, HStack } from '@chakra-ui/react'
-import { Toaster, toaster } from "@/components/ui/toaster"
-import { useNavigate } from 'react-router-dom'
 import { useSelector, useDispatch } from 'react-redux'
 
 import NoteCard from './NoteCard'
 import ClassCard from './ClassCard'
 import LoadingNoteSkeleton from './LoadingNoteSkeleton'
 import NoNotesPlaceholder from './NoNotesPlaceholder'
-import SectionTitle from './sectionTitle'
+import SectionTitle from './SectionTitle'
 import NoteDialog from './NoteDialog'
-import { updateNotes } from '../features/filter/filterSlice'
 
-
-import apiRequest from '../lib/apiRequest'
 import formatCreatedAt from '../lib/formatDate'
-import { ErrorContext } from '../context/errorContext'
 
 
 

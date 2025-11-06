@@ -8,7 +8,7 @@ import formatCreatedAt from '../lib/formatDate'
 
 import NoNotesPlaceholder from './NoNotesPlaceholder'
 import LoadingNoteSkeleton from './LoadingNoteSkeleton'
-import SectionTitle from './sectionTitle'
+import SectionTitle from './SectionTitle'
 
 /* Either show:
     - Notes with a specific rating or higher (set in the settings)
