@@ -36,8 +36,6 @@ app.use("/api/forgetpassword", forgetPwRoutes);
 
 app.listen(PORT, () => {
   connectDB();
-  // console.log("Create user")
-  // createUser()
   console.log(`Server started on Port ${PORT}`);
 });
 

@@ -73,8 +73,9 @@ export const login = async (req, res) => {
         res.cookie("token", token, {
             httpOnly: true,
             maxAge: tokenAge,
-            secure: process.env.NODE_ENV === 'production', // Ensures cookies are only sent over HTTPS in production // PRODUCTION CHANGE
-            sameSite: 'None', // DEV: Strict
+            secure: process.env.NODE_ENV === 'production',                      // Ensures cookies are only sent over HTTPS in production // PRODUCTION CHANGE
+            sameSite: process.env.NODE_ENV === "production" ? "None" : "Strict",   // PROD: "None", DEV: "Strict"
+            domain: process.env.NODE_ENV === 'production' ? ".onrender.com" : "localhost"
         }).status(201).json({ status: 201, message: "Login successful", userdata: userInfo });
 
 
