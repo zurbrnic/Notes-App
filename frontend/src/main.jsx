@@ -8,7 +8,6 @@ import { BrowserRouter } from "react-router-dom";
 import { ErrorContextProvider } from './context/errorContext.jsx';
 import { PersistGate } from 'redux-persist/integration/react'
 import { persistor, store } from './store/store'
-import theme from './theme/theme.js';
 
 
 

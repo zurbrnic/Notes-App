@@ -68,6 +68,7 @@ function ResetPasswordPage() {
     try {
       // POST request to API resetpassword endpoint
       const res = await apiRequest.post(`/forgetpassword/resetpassword/${token}`, {
+        token,
         password,
       })
       console.log("RES:  ", res.data.message)

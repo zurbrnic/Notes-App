@@ -1,8 +1,32 @@
+
 import jwt from "jsonwebtoken";
+import crypto from "crypto";
 import bcrypt from "bcrypt";
 import nodemailer from "nodemailer";
+import mongoose from "mongoose";
 import { User, Note } from '../models/user.model.js';
+import { PasswordResetToken } from "../models/passwordResetToken.model.js";
 
+
+
+const isInvalidTokenError = (err) => {
+  // Verify error return
+  return (
+    err.name === "TokenExpiredError" ||
+    err.name === "JsonWebTokenError" ||
+    err.name === "NotBeforeError"
+  );
+};
+
+// Generates random token
+const generateResetToken = () => {
+  return crypto.randomBytes(32).toString("hex");
+};
+
+// Generates hash of token to store in DB
+const hashResetToken = (token) => {
+  return crypto.createHash("sha256").update(token).digest("hex");
+};
 
 
 export const forgetPassword = async (req, res) => {
@@ -12,14 +36,21 @@ export const forgetPassword = async (req, res) => {
     // Find the user by email
     const user = await User.findOne({ email: req.body.email });
 
-    // If user not found, send error message
-    if (!user) {
-      return res.status(404).json({ status: 404, message: "User email not found!" });
-    }
+    // Delete old Reset token in DB
+    await PasswordResetToken.deleteOne({
+      userId: user._id,
+    });
 
-    // Generate a unique JWT token for the user that contains the user's id and expires in 10min
-    const tokenAge = "10m";
-    const token = jwt.sign({ userId: user._id }, process.env.JWT_SECRET_KEY, { expiresIn: tokenAge, });
+    // Create new token
+    const resetToken = generateResetToken();
+    const tokenHash = hashResetToken(resetToken);
+
+    // Store Token-Hash in MongoDB
+    await PasswordResetToken.create({
+      userId: user._id,
+      tokenHash,
+      expiresAt: new Date(Date.now() + 10 * 60 * 1000),
+    });
 
     // Send the token to the user's email
     const transporter = nodemailer.createTransport({
@@ -31,26 +62,34 @@ export const forgetPassword = async (req, res) => {
     });
 
     // Email configuration
-    const mailOptions = {
+    const frontendUrl = process.env.CLIENT_URL;
+    const resetUrl = `${frontendUrl}/resetpassword?token=${resetToken}`;
+
+    await transporter.sendMail({
       from: process.env.EMAIL,
       to: req.body.email,
-      subject: "Reset Password",
-      html: `<h1>Reset Your Password</h1>
+      subject: "NOTERY - Reset Password",
+      html: `<h1>NOTERY - Reset Your Password</h1>
       <p>Click on the following link to reset your password:</p>
-      <a href="http://localhost:5173/resetpassword?token=${token}">http://localhost:5173/resetpassword?token=${token}</a>
+      <a href="${resetUrl}">${resetUrl}</a>
       <p>The link will expire in 10 minutes.</p>
       <p>If you didn't request a password reset, please ignore this email.</p>`,
-    };
-
-    // Send the email
-    transporter.sendMail(mailOptions, (err, info) => {
-      if (err) {
-        return res.status(500).json({ message: err.message });
-      }
-      res.status(200).json({ status: 200, message: "Email sent" });
     });
+
+    // Return message
+    return res.status(200).json({
+      message: "If the email exists, a reset link will be sent.",
+    });
+
   } catch (err) {
-    res.status(500).json({ status: 500, message: err.message });
+    console.error("Forget password error:", err.message);
+
+    // Delete Token if email send fails
+    await PasswordResetToken.deleteOne({ tokenHash });
+
+    return res.status(500).json({
+      message: "Unable to process password reset request.",
+    });
   }
 };
 
@@ -60,64 +99,136 @@ export const forgetPassword = async (req, res) => {
 export const resetPassword = async (req, res) => {
   console.log("\nReset Password Controller\n")
 
-  const { password } = req.body;
+  let session;
 
   try {
-    // Verify the token sent by the user
-    const decodedToken = jwt.verify(
-      req.params.token,
-      process.env.JWT_SECRET_KEY
-    );
+    // Get token and new password
+    const { token, password } = req.body;
 
-    console.log(decodedToken)
-
-    // find the user with the id from the token
-    const user = await User.findOne({ _id: decodedToken.userId });
-    if (!user) {
-      return res.status(401).json({ message: "User not found" });
+    if (!token || typeof token !== "string") {
+      return res.status(400).json({
+        message: "Reset token is required.",
+      });
+    }
+    if (!password || password.length < 6 || Buffer.byteLength(password, "utf8") > 72) {
+      return res.status(400).json({
+        message: "Password must contain at least 6 characters."
+      });
     }
 
-    console.log("User: ", user)
-
-    // // Hash the new password
-    // const salt = await bycrypt.genSalt(10);
-    // req.body.newPassword = await bycrypt.hash(req.body.newPassword, salt);
+    // Token hash
+    const tokenHash = hashResetToken(token);
 
     // HASH password
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    session = await mongoose.startSession();
+
+    let resetSuccessful = false;
+
+    await session.withTransaction(async () => {
+      // Search token and delete from DB
+      const resetRecord = await PasswordResetToken.findOneAndDelete({
+        tokenHash,
+        expiresAt: { $gt: new Date() },
+      }).session(session);
+
+      if (!resetRecord) {
+        return;
+      }
+
+      // Update password of user
+      const result = await User.updateOne(
+        { _id: resetRecord.userId },
+        { $set: { password: hashedPassword } },
+        { session }
+      );
+
+      if (result.matchedCount !== 1) {
+        throw new Error("USER_NOT_FOUND");
+      }
+
+      resetSuccessful = true;
+    });
+
     // // Update user's password, clear reset token and expiration time
-    user.password = hashedPassword;
-    await user.save();
+    // user.password = hashedPassword;
+    // await user.save();
 
     // Send success response
-    res.status(200).json({ status: 200, message: "Password updated" });
+    res.status(200).json({ status: 200, message: "Password updated successfully" });
+
   } catch (err) {
-    // Send error response if any error occurs
-    res.status(500).json({ status: 500, message: err.message });
+    if (isInvalidTokenError(err)) {
+      return res.status(400).json({
+        message: "Invalid or expired reset link.",
+      });
+    }
+
+    console.error("Reset password error:", err.message);
+
+    return res.status(500).json({
+      message: "Unable to reset password.",
+    });
+  } finally {
+    if (session) {
+      await session.endSession();
+    }
   }
 };
 
 
 
 export const validateToken = async (req, res) => {
-console.log("\nValidate Token Controller\n")
+  console.log("\nValidate Token Controller\n")
+
   try {
-    // Verify the token sent by the user
-    const decodedToken = jwt.verify(
-      req.params.token,
-      process.env.JWT_SECRET_KEY
-    );
-    if (decodedToken) {
-      res.status(200).json({ status: 200, isValid: true, message: "Token valid" });
+    const { token } = req.params;
 
-    } else {
-      res.status(500).json({ status: 500, isValid: false, message: "Token invalid" });
-
+    if (!token || typeof token !== "string") {
+      return res.status(400).json({
+        isValid: false,
+        message: "Token is required.",
+      });
     }
 
+    const tokenHash = hashResetToken(token);
+
+    const resetRecord = await PasswordResetToken.findOne({
+      tokenHash,
+      expiresAt: { $gt: new Date() },
+    });
+
+    if (!resetRecord) {
+      return res.status(400).json({
+        isValid: false,
+        message: "Invalid, expired or already used reset link.",
+      });
+    }
+
+    const userExists = await User.exists({
+      _id: resetRecord.userId,
+    });
+
+    if (!userExists) {
+      return res.status(400).json({
+        isValid: false,
+        message: "Invalid reset link.",
+      });
+    }
+
+    return res.status(200).json({
+      isValid: true,
+      message: "Token valid.",
+    });
+
   } catch (err) {
-    res.status(500).json({ status: 500, isValid: false, message: err.message });
+    console.error("Validate token error:", err.message);
+
+    return res.status(500).json({
+      isValid: false,
+      message: "Unable to validate token.",
+    });
   }
 }
 
