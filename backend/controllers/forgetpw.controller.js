@@ -54,11 +54,17 @@ export const forgetPassword = async (req, res) => {
 
     // Send the token to the user's email
     const transporter = nodemailer.createTransport({
-      service: "gmail",
+      host: "smtp.gmail.com",
+      port: 465,
+      secure: true,
+      // service: "gmail",
       auth: {
         user: process.env.EMAIL,
         pass: process.env.PASSWORD_EMAIL,
       },
+      connectionTimeout: 20000,
+      greetingTimeout: 20000,
+      socketTimeout: 30000,
     });
 
     // Email configuration
@@ -85,8 +91,19 @@ export const forgetPassword = async (req, res) => {
     console.error("Forget password error:", err.message);
 
     // Delete Token if email send fails
-    await PasswordResetToken.deleteOne({ tokenHash });
-
+    // await PasswordResetToken.deleteOne({ tokenHash });
+    
+    // Delete token if email sending or another step fails
+    if (tokenHash) {
+      try {
+        await PasswordResetToken.deleteOne({ tokenHash });
+      } catch (deleteError) {
+        console.error(
+          "Could not delete reset token:",
+          deleteError.message
+        );
+      }
+    }
     return res.status(500).json({
       message: "Unable to process password reset request.",
     });
