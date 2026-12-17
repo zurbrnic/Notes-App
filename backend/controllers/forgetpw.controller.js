@@ -32,6 +32,8 @@ const hashResetToken = (token) => {
 export const forgetPassword = async (req, res) => {
   console.log("\nForget Password Controller\n")
 
+  let tokenHash;
+  
   try {
     // Find the user by email
     const user = await User.findOne({ email: req.body.email });
@@ -43,7 +45,7 @@ export const forgetPassword = async (req, res) => {
 
     // Create new token
     const resetToken = generateResetToken();
-    const tokenHash = hashResetToken(resetToken);
+    tokenHash = hashResetToken(resetToken);
 
     // Store Token-Hash in MongoDB
     await PasswordResetToken.create({
@@ -92,7 +94,7 @@ export const forgetPassword = async (req, res) => {
 
     // Delete Token if email send fails
     // await PasswordResetToken.deleteOne({ tokenHash });
-    
+
     // Delete token if email sending or another step fails
     if (tokenHash) {
       try {
